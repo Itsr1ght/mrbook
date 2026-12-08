@@ -3,11 +3,14 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href={% static 'css/main.css' %} >
+    <meta name="theme-color" content="#292623">
+    <meta name="description" content="MrBook — a quiet place for good books.">
+    <title>MrBook — Your reading space</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
     {% if vite_dev_server_url %}
     <script type="module" src="{{ vite_dev_server_url }}/@vite/client"></script>
     <script type="module" src="{{ vite_dev_server_url }}/static/js/main.jsx"></script>

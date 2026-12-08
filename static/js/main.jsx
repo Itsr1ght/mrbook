@@ -12,10 +12,10 @@ import Login from "./pages/Login.jsx";
 // App layout + routing
 function App() {
   return (
-    <div class="flex min-h-screen flex-col bg-slate-950 text-white">
+    <div class="min-h-screen bg-[#f5f3f1] text-[#282524]">
       <Header />
 
-      <main class="flex-1">
+      <main class="min-h-[calc(100vh-5rem)] lg:ml-60 lg:min-h-screen">
         <Router>
           <Route path="/" component={Home} />
           <Route path="/books" component={Books} />

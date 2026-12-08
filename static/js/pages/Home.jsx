@@ -1,187 +1,131 @@
 /** @jsx h */
 
 import { h } from "preact";
-import { useState } from "preact/hooks";
 
-// Demo content for the library dashboard. Replace this with the books API once
-// the Django endpoint is available.
-const demoBooks = [
-  {
-    id: 1,
-    title: "Pride and Prejudice",
-    author: "Jane Austen",
-    publishedBy: "T. Egerton",
-    year: "1813",
-    cover: "from-[#e8b992] via-[#f3dfc7] to-[#d98f71]",
-    accent: "text-[#58382c]",
-    mark: "P&P",
-  },
-  {
-    id: 2,
-    title: "The Great Gatsby",
-    author: "F. Scott Fitzgerald",
-    publishedBy: "Charles Scribner's Sons",
-    year: "1925",
-    cover: "from-[#d3c4a6] via-[#eee2c9] to-[#b98567]",
-    accent: "text-[#4f392d]",
-    mark: "G",
-  },
-  {
-    id: 3,
-    title: "The Hobbit",
-    author: "J.R.R. Tolkien",
-    publishedBy: "George Allen & Unwin",
-    year: "1937",
-    cover: "from-[#d9c18c] via-[#f1e4bf] to-[#c79558]",
-    accent: "text-[#57412b]",
-    mark: "H",
-  },
-  {
-    id: 4,
-    title: "Little Women",
-    author: "Louisa May Alcott",
-    publishedBy: "Roberts Brothers",
-    year: "1868",
-    cover: "from-[#d8aa9a] via-[#f1d9ca] to-[#bd7865]",
-    accent: "text-[#59382e]",
-    mark: "L W",
-  },
-  {
-    id: 5,
-    title: "Frankenstein",
-    author: "Mary Shelley",
-    publishedBy: "Lackington, Hughes, Harding, Mavor & Jones",
-    year: "1818",
-    cover: "from-[#b7aaa0] via-[#e2d8ca] to-[#97857b]",
-    accent: "text-[#3f3531]",
-    mark: "F",
-  },
-  {
-    id: 6,
-    title: "The Adventures of Sherlock Holmes",
-    author: "Arthur Conan Doyle",
-    publishedBy: "George Newnes",
-    year: "1892",
-    cover: "from-[#e5c276] via-[#f4e5bd] to-[#d29454]",
-    accent: "text-[#5b4227]",
-    mark: "SH",
-  },
-];
+import BookCover from "../components/BookCover.jsx";
+import { demoBooks } from "../data/books.js";
 
-function BookTile({ book }) {
-  return (
-    <article className="group min-w-0 overflow-hidden rounded-2xl border border-[#e8e1d5] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#293b30]/10">
-      <div className={`relative mx-3 mt-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${book.cover} p-5`}>
-        <div className="absolute inset-3 rounded-lg border border-current/15" />
-        <div className={`relative flex h-full w-full flex-col items-center justify-center text-center ${book.accent}`}>
-          <span className="text-[9px] font-semibold tracking-[0.25em] uppercase opacity-60">
-            MrBook · Classics
-          </span>
-          <span className="mt-5 font-serif text-5xl font-bold tracking-tight sm:text-6xl">
-            {book.mark}
-          </span>
-          <span className="mt-4 max-w-[12rem] font-serif text-base font-semibold leading-tight sm:text-lg">
-            {book.title}
-          </span>
-          <span className="mt-2 text-xs opacity-70">{book.author}</span>
-        </div>
-      </div>
-
-      <div className="p-4 pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate font-semibold text-[#302d2a]">{book.title}</h2>
-            <p className="mt-1 truncate text-sm text-[#7b746e]">{book.author}</p>
-          </div>
-          <span className="shrink-0 rounded-full bg-[#f4f0e9] px-2.5 py-1 text-xs text-[#776e66]">
-            {book.year}
-          </span>
-        </div>
-        <p className="mt-3 truncate border-t border-[#eee9df] pt-3 text-xs text-[#8b8178]">{book.publishedBy}</p>
-      </div>
-    </article>
-  );
-}
+const currentBook = demoBooks.find((book) => book.status === "Reading");
+const nextBooks = demoBooks.filter((book) => book.status === "Want to read");
+const finishedBooks = demoBooks.filter((book) => book.status === "Finished");
 
 export default function Home() {
-  const [search, setSearch] = useState("");
-  const normalizedSearch = search.trim().toLowerCase();
-  const books = demoBooks.filter((book) =>
-    `${book.title} ${book.author} ${book.publishedBy}`
-      .toLowerCase()
-      .includes(normalizedSearch),
-  );
-
   return (
-    <section className="min-h-full bg-[#f7f5f0] px-5 py-8 text-[#302d2a] sm:py-12">
+    <div className="min-h-full bg-[#f5f3f1] px-5 py-8 text-[#282524] sm:px-8 sm:py-10 lg:px-12">
       <div className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-3xl border border-[#e9e2d8] bg-[#fffefa] px-6 py-8 shadow-sm sm:px-10 sm:py-10">
-          <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border border-[#d89a7d]/20" />
-          <div className="pointer-events-none absolute -right-2 -top-14 h-52 w-52 rounded-full border border-[#d89a7d]/20" />
-          <div className="relative flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col justify-between gap-5 border-b border-[#ddd8d4] pb-7 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#aa5c42] uppercase">YOUR PERSONAL LIBRARY</p>
-            <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-[#302d2a] sm:text-5xl">
-              A home for every story.
+            <p className="text-[10px] font-bold tracking-[0.22em] text-[#b64e3e] uppercase">A bookish home</p>
+            <h1 className="mt-3 max-w-2xl font-serif text-4xl font-medium leading-[1.05] tracking-tight sm:text-6xl">
+              Make a little<br className="hidden sm:block" /> room for reading.
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#77716b] sm:text-base">
-              Keep your collection close, discover old favorites, and make room for what’s next.
-            </p>
           </div>
-          <a
-            href="/admin/main/book/add/"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b85f43] px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-[#9f4e36] focus:outline-none focus:ring-2 focus:ring-[#d89a7d] focus:ring-offset-2 focus:ring-offset-white"
-          >
-            <span aria-hidden="true" className="text-xl leading-none">+</span>
-            Add a book
-          </a>
-          </div>
+          <p className="max-w-xs text-sm leading-6 text-[#77716f]">
+            Your books, your pace. Pick up an old favorite or find your next one.
+          </p>
+        </header>
+
+        <div className="grid gap-10 py-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(240px,0.7fr)] lg:gap-12 lg:py-10">
+          <section aria-labelledby="current-reading-title">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <p className="text-[10px] font-bold tracking-[0.18em] text-[#77716f] uppercase">On your nightstand</p>
+              <span className="text-xs text-[#938d8a]">01 / 02</span>
+            </div>
+
+            <article className="grid gap-6 border-y border-[#ddd8d4] py-6 sm:grid-cols-[180px_1fr] sm:gap-8 sm:py-8">
+              <a href="/books" className="mx-auto w-40 shadow-xl shadow-[#282524]/15 sm:mx-0 sm:w-full" aria-label={`Open ${currentBook.title} in your library`}>
+                <BookCover book={currentBook} />
+              </a>
+              <div className="flex flex-col justify-center">
+                <p className="text-[10px] font-bold tracking-[0.18em] text-[#b64e3e] uppercase">Currently reading</p>
+                <h2 id="current-reading-title" className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl">{currentBook.title}</h2>
+                <p className="mt-2 text-sm text-[#77716f]">{currentBook.author}</p>
+                <p className="mt-5 max-w-lg font-serif text-lg leading-7 text-[#5c5552]">{currentBook.description}</p>
+
+                <div className="mt-7 max-w-lg">
+                  <div className="mb-2 flex items-center justify-between text-xs text-[#77716f]">
+                    <span>{currentBook.chapter} · page {currentBook.page} of {currentBook.pages}</span>
+                    <span className="font-semibold text-[#282524]">{currentBook.progress}%</span>
+                  </div>
+                  <div className="h-1.5 bg-[#e6e1de]">
+                    <div className="h-full bg-[#d86652]" style={{ width: `${currentBook.progress}%` }} />
+                  </div>
+                </div>
+
+                <a href="/books" className="mt-6 inline-flex w-fit items-center gap-2 border-b border-[#282524] pb-1 text-sm font-semibold hover:text-[#b64e3e] hover:border-[#b64e3e]">
+                  Return to your shelf <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+
+            <div className="mt-6 grid grid-cols-3 divide-x divide-[#ddd8d4]">
+              <div className="pr-3 sm:pr-5">
+                <p className="font-serif text-3xl">{demoBooks.length}</p>
+                <p className="mt-1 text-[10px] font-semibold tracking-[0.12em] text-[#77716f] uppercase">In your library</p>
+              </div>
+              <div className="px-3 sm:px-5">
+                <p className="font-serif text-3xl">{demoBooks.filter((book) => book.status === "Reading").length}</p>
+                <p className="mt-1 text-[10px] font-semibold tracking-[0.12em] text-[#77716f] uppercase">In progress</p>
+              </div>
+              <div className="pl-3 sm:pl-5">
+                <p className="font-serif text-3xl">{finishedBooks.length}</p>
+                <p className="mt-1 text-[10px] font-semibold tracking-[0.12em] text-[#77716f] uppercase">Finished</p>
+              </div>
+            </div>
+          </section>
+
+          <aside className="flex flex-col border-t border-[#ddd8d4] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div>
+              <p className="text-[10px] font-bold tracking-[0.18em] text-[#77716f] uppercase">Up next</p>
+              <h2 className="mt-2 font-serif text-2xl">On your list</h2>
+            </div>
+            <div className="mt-4 divide-y divide-[#ddd8d4]">
+              {nextBooks.map((book, index) => (
+                <a key={book.id} href="/books" className="group flex items-center gap-4 py-4">
+                  <span className="font-serif text-sm text-[#a19a96]">0{index + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-serif text-lg group-hover:text-[#b64e3e]">{book.title}</h3>
+                    <p className="mt-1 truncate text-xs text-[#77716f]">{book.author}</p>
+                  </div>
+                  <span aria-hidden="true" className="text-[#a19a96] group-hover:text-[#282524]">↗</span>
+                </a>
+              ))}
+            </div>
+
+            <div className="mt-auto border-t border-[#ddd8d4] pt-6">
+              <p className="font-serif text-2xl leading-tight">A book doesn’t ask for much.</p>
+              <p className="mt-2 text-sm leading-6 text-[#77716f]">Just a few quiet minutes and somewhere comfortable to begin.</p>
+              <a href="/books" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#b64e3e] hover:text-[#282524]">
+                Find something to read <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </aside>
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#e8e1d5] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-[#f7f5f0] px-4 py-3 focus-within:ring-2 focus-within:ring-[#d89a7d]">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 shrink-0 text-slate-500">
-              <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" />
-              <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <input
-              type="search"
-              value={search}
-              onInput={(event) => setSearch(event.currentTarget.value)}
-              placeholder="Search by title, author, or publisher"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#302d2a] outline-none placeholder:text-[#99918a]"
-              aria-label="Search your books"
-            />
-          </label>
-          <div className="flex items-center gap-3 px-1 text-sm text-[#778078]" aria-live="polite">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3e6df] font-semibold text-[#a6533c]">{books.length}</span>
-            <span>{books.length === 1 ? "book" : "books"} in this collection</span>
+        <section className="border-t border-[#ddd8d4] pt-7" aria-labelledby="finished-title">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-bold tracking-[0.18em] text-[#77716f] uppercase">Read and remembered</p>
+              <h2 id="finished-title" className="mt-2 font-serif text-3xl">Recently finished</h2>
+            </div>
+            <a href="/books" className="text-xs font-semibold text-[#77716f] hover:text-[#b64e3e]">All books ↗</a>
           </div>
-        </div>
+          <div className="grid gap-x-8 sm:grid-cols-2">
+            {finishedBooks.map((book) => (
+              <a key={book.id} href="/books" className="flex items-center gap-4 border-t border-[#ddd8d4] py-4">
+                <div className="w-12 shrink-0"><BookCover book={book} compact /></div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate font-serif text-lg">{book.title}</h3>
+                  <p className="mt-1 text-xs text-[#77716f]">{book.author} · {book.year}</p>
+                </div>
+                <span className="text-[10px] font-bold tracking-[0.12em] text-[#817b77] uppercase">Finished</span>
+              </a>
+            ))}
+          </div>
+        </section>
 
-        <div className="mt-10 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-[#91877d] uppercase">The bookshelf</p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#302d2a] sm:text-3xl">Your collection</h2>
-          </div>
-          <span className="rounded-full border border-[#e5d9cd] px-3 py-1.5 text-xs font-medium text-[#82786f]">Sample books</span>
-        </div>
-
-        {books.length ? (
-          <div className="grid grid-cols-2 gap-4 py-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-            {books.map((book) => <BookTile key={book.id} book={book} />)}
-          </div>
-        ) : (
-          <div className="my-6 rounded-2xl border border-dashed border-[#ded3c8] bg-white/60 px-5 py-16 text-center">
-            <h2 className="font-serif text-xl font-semibold">No books match that search</h2>
-            <p className="mt-2 text-sm text-[#778078]">Try another title, author, or publisher.</p>
-          </div>
-        )}
-
-        <p className="border-t border-[#dedbd2] py-5 text-xs leading-5 text-[#858b82]">
-          These sample titles are for the screen preview. The Django book API is not connected yet.
-        </p>
+        <p className="mt-8 border-t border-[#ddd8d4] pt-4 text-[10px] text-[#938d8a]">Demo books and progress are temporary until the library API is connected.</p>
       </div>
-    </section>
+    </div>
   );
 }
