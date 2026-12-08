@@ -1,5 +1,6 @@
 from django.shortcuts import render
 
 
-def index(requests):
-    return render(requests, "index.html")
+def index(request):
+    """Serve the Preact app; client-side routes are handled in the browser."""
+    return render(request, "index.html")

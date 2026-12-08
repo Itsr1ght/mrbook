@@ -4,6 +4,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -11,11 +13,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-SECRET_KEY = os.environ["SECRET_KEY"]
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "Set SECRET_KEY in the environment before starting Django."
+    )
 
-DEBUG = True
-
-ALLOWED_HOSTS = []
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").strip().lower() in {"1", "true", "yes"}
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -37,6 +46,7 @@ TAILWIND_STANDALONE_BINARY_VERSION = "v4.3.3"
 TAILWIND_APP_NAME = "theme"
 TAILWIND_USE_STANDALONE_BINARY = True
 TAILWIND_CSS_PATH = "css/dist/styles.css"
+VITE_DEV_SERVER_URL = os.environ.get("VITE_DEV_SERVER_URL", "").rstrip("/")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -61,6 +71,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.context_processors.frontend_dev_server",
             ],
         },
     },
@@ -69,8 +80,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# MongoDB
+# https://django-mongodb-backend.readthedocs.io/en/latest/intro/configure/
 
 DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
@@ -80,13 +91,27 @@ MIGRATION_MODULES = {
     "contenttypes": "mongo_migrations.contenttypes",
 }
 
+MONGO_USER = os.environ.get("MONGO_USER", "").strip()
+MONGO_PASSWORD = os.environ.get("MONGO_PASS", "")
+if bool(MONGO_USER) != bool(MONGO_PASSWORD):
+    raise ImproperlyConfigured("Set both MONGO_USER and MONGO_PASS, or leave both empty.")
+
+MONGO_OPTIONS = {
+    "serverSelectionTimeoutMS": int(os.environ.get("MONGO_SERVER_SELECTION_TIMEOUT_MS", "5000")),
+    "appname": "mrbook",
+}
+if MONGO_USER:
+    MONGO_OPTIONS["authSource"] = os.environ.get("MONGO_AUTH_SOURCE", "admin")
+
 DATABASES = {
     "default": {
         "ENGINE": "django_mongodb_backend",
-        "NAME": "mongodb",
-        "HOST": os.environ.get("MONGO_HOST", ""),
-        "USER": os.environ.get("MONGO_USER", ""),
-        "PASSWORD": os.environ.get("MONGO_PASS", ""),
+        "NAME": os.environ.get("MONGO_DB_NAME", "mongodb"),
+        "HOST": os.environ.get("MONGO_HOST", "localhost") or "localhost",
+        "PORT": os.environ.get("MONGO_PORT", "27017"),
+        "USER": MONGO_USER,
+        "PASSWORD": MONGO_PASSWORD,
+        "OPTIONS": MONGO_OPTIONS,
     }
 }
 

@@ -13,6 +13,9 @@ class User(models.Model):
         max_length=50, choices=PermissionMode.choices, default=PermissionMode.READ
     )
 
+    def __str__(self):
+        return self.name
+
 
 class Book(models.Model):
     title = models.CharField(max_length=100)
@@ -27,3 +30,6 @@ class Book(models.Model):
         null=True,
         blank=True,
     )
+
+    def __str__(self):
+        return self.title

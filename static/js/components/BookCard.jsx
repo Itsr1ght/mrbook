@@ -11,7 +11,7 @@ function BookCard({ book }) {
   return (
     <article
       onClick={() => route(`/books/${book.id}`)}
-      className="group cursor-pointer overflow-hidden rounded-xl border border-slate-800 bg-slate-900 transition hover:border-indigo-500 hover:shadow-lg"
+      className="group cursor-pointer overflow-hidden rounded-xl border border-slate-800 bg-slate-900 transition hover:border-[#b85f43] hover:shadow-lg"
     >
       <div className="flex aspect-3/4 items-center justify-center bg-slate-800 p-5">
         <img
